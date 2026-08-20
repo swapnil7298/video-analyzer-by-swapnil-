@@ -1,9 +1,42 @@
 import yt_dlp
 from pydub import AudioSegment
 import os
+import shutil
 
 DOWNLOAD_DIR = 'downloads'
 os.makedirs(DOWNLOAD_DIR,exist_ok = True)
+
+# ── Locate ffmpeg/ffprobe ────────────────────────────────────────────────────
+# winget installs ffmpeg to a deeply nested path that isn't on PATH until
+# the shell is restarted.  We find it once at import time and tell both
+# yt-dlp and pydub where it lives.
+_FFMPEG_DIR = None
+
+def _find_ffmpeg_dir():
+    """Return the directory containing ffmpeg.exe, or None."""
+    # 1. Already on PATH?
+    ff = shutil.which("ffmpeg")
+    if ff:
+        return os.path.dirname(ff)
+    # 2. Common winget install location
+    winget_root = os.path.join(
+        os.environ.get("LOCALAPPDATA", ""),
+        "Microsoft", "WinGet", "Packages",
+    )
+    if os.path.isdir(winget_root):
+        for root, dirs, files in os.walk(winget_root):
+            if "ffmpeg.exe" in files:
+                return root
+    return None
+
+_FFMPEG_DIR = _find_ffmpeg_dir()
+
+if _FFMPEG_DIR:
+    # Tell pydub where to find ffmpeg/ffprobe
+    AudioSegment.converter = os.path.join(_FFMPEG_DIR, "ffmpeg.exe")
+    AudioSegment.ffprobe   = os.path.join(_FFMPEG_DIR, "ffprobe.exe")
+    # Also put it on PATH for any subprocess that might need it
+    os.environ["PATH"] = _FFMPEG_DIR + os.pathsep + os.environ.get("PATH", "")
 
 def download_youtube_audio(url :str) ->str:
     output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
@@ -35,6 +68,8 @@ def download_youtube_audio(url :str) ->str:
         "quiet": True,
         "no_warnings": True,
     }
+    if _FFMPEG_DIR:
+        ydl_opts["ffmpeg_location"] = _FFMPEG_DIR
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
 
