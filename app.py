@@ -130,6 +130,10 @@ with st.sidebar:
             st.session_state.result = None
             _reset_chat()
             st.rerun()
+            
+    st.divider()
+    st.markdown("### 👨‍💻 Created by Swapnil Rao")
+    st.markdown("[Visit my portfolio](https://swapnil-rao.web.app/)")
 
 
 # ── main panel ───────────────────────────────────────────────────────────────

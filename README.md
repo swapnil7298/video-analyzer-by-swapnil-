@@ -1,5 +1,6 @@
 # 🎬 AI Video Assistant
 
+Created by [Swapnil Rao](https://swapnil-rao.web.app/)
 Turn any YouTube video or audio file into a **transcript, a structured summary, extracted action items — and a chatbot you can question about its contents.**
 
 Point it at a two-hour meeting recording and get back the decisions, the follow-ups, and the ability to ask *"what did we agree about the budget?"* without scrubbing the timeline.
